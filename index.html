@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเช็คชื่อเข้าเรียนด้วยตัวเองสำหรับนักศึกษา</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-orange: #ff6b00;
+            --secondary-gold: #ffb900;
+            --dark-gray: #333333;
+            --light-gray: #f8f9fa;
+            --success-green: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            min-height: 100vh;
+            padding: 20px 10px;
+            color: var(--dark-gray);
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, var(--primary-orange), var(--secondary-gold));
+            padding: 25px;
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 0, 0.25);
+        }
+
+        header h1 { font-size: 24px; font-weight: 600; margin-bottom: 5px;}
+        header p { font-size: 14px; opacity: 0.9; }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-orange);
+            border-bottom: 2px solid var(--secondary-gold);
+            padding-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 576px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+        @media (max-width: 576px) {
+            .form-group.full-width { grid-column: span 1; }
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background-color: var(--light-gray);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-orange);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.15);
+        }
+
+        /* Mood Selector */
+        .mood-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .mood-box {
+            flex: 1;
+            position: relative;
+        }
+
+        .mood-box input[type="radio"] {
+            display: none;
+        }
+
+        .mood-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .mood-label i { font-size: 24px; margin-bottom: 5px; }
+        .mood-good i { color: #28a745; }
+        .mood-bad i { color: #dc3545; }
+
+        .mood-box input[type="radio"]:checked + .mood-label.mood-good {
+            background-color: #e8f5e9;
+            border-color: #28a745;
+        }
+        .mood-box input[type="radio"]:checked + .mood-label.mood-bad {
+            background-color: #fce8e6;
+            border-color: #dc3545;
+        }
+
+        btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary-orange), var(--secondary-gold));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+            box-shadow: 0 4px 10px rgba(255, 107, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        btn-submit:active { transform: scale(0.98); }
+        btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Logs Summary Table */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #fff3e0;
+            color: var(--primary-orange);
+            padding: 12px;
+            font-weight: 600;
+            border-bottom: 2px solid var(--secondary-gold);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: white;
+            font-weight: 500;
+        }
+        .bg-good { background-color: #28a745; }
+        .bg-bad { background-color: #dc3545; }
+
+        .no-data {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+        
+        /* Loading overlay */
+        .loading { position: relative; pointer-events: none; }
+        .loading::after {
+            content: "กำลังบันทึกข้อมูล...";
+            position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.8); display: flex; align-items: center;
+            justify-content: center; font-weight: bold; color: var(--primary-orange);
+            border-radius: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1><i class="fa-solid fa-user-check"></i> Student Self Check-In</h1>
+        <p>ระบบเช็คชื่อเข้าเรียนด้วยตัวเองสำหรับนักศึกษา</p>
+    </header>
+
+    <div class="card" id="formCard">
+        <form id="checkInForm">
+            <div class="section-title"><i class="fa-solid fa-book-open"></i> ข้อมูลรายวิชา</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="subject">ชื่อวิชา <span style="color:red">*</span></label>
+                    <input type="text" id="subject" required placeholder="เช่น CS101 Computer Science">
+                </div>
+                <div class="form-group">
+                    <label for="teacher">ชื่ออาจารย์ผู้สอน <span style="color:red">*</span></label>
+                    <input type="text" id="teacher" required placeholder="เช่น อ.ดร.สมชาย ใจดี">
+                </div>
+            </div>
+
+            <div class="section-title" style="margin-top:15px;"><i class="fa-solid fa-user-graduate"></i> ข้อมูลนักศึกษา</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="studentId">รหัสนักศึกษา <span style="color:red">*</span></label>
+                    <input type="text" id="studentId" required placeholder="เช่น 66302xxxx-x">
+                </div>
+                <div class="form-group">
+                    <label for="studentName">ชื่อ-นามสกุล <span style="color:red">*</span></label>
+                    <input type="text" id="studentName" required placeholder="เช่น นายสมศักดิ์ รักเรียน">
+                </div>
+                <div class="form-group">
+                    <label for="roomNo">ห้อง / ชั้น / เลขที่ <span style="color:red">*</span></label>
+                    <input type="text" id="roomNo" required placeholder="เช่น ห้อง 4201 ชั้น 2">
+                </div>
+                <div class="form-group">
+                    <label>อารมณ์วันนี้เป็นอย่างไรบ้าง?</label>
+                    <div class="mood-container">
+                        <div class="mood-box">
+                            <input type="radio" name="mood" id="moodGood" value="ดี" checked>
+                            <label for="moodGood" class="mood-label mood-good">
+                                <i class="fa-regular fa-face-smile"></i> ดี
+                            </label>
+                        </div>
+                        <div class="mood-box">
+                            <input type="radio" name="mood" id="moodBad" value="ไม่ดี">
+                            <label for="moodBad" class="mood-label mood-bad">
+                                <i class="fa-regular fa-face-frown"></i> ไม่ดี
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" id="btnSubmit" class="btn-submit" style="width: 100%; margin-top: 15px;">
+                <i class="fa-solid fa-paper-plane"></i> บันทึกข้อมูลและเช็คชื่อเข้าเรียน
+            </button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> ประวัติการเช็คชื่อเข้าเรียน (ในเซสชันนี้)</div>
+        <div class="table-responsive">
+            <table id="logsTable">
+                <thead>
+                    <tr>
+                        <th>วัน-เวลา</th>
+                        <th>วิชา/อาจารย์</th>
+                        <th>รหัสนักศึกษา/ชื่อ</th>
+                        <th>ห้อง</th>
+                        <th>อารมณ์</th>
+                    </tr>
+                </thead>
+                <tbody id="logsBody">
+                    <tr class="no-data-row"><td colspan="5" class="no-data">ยังไม่มีประวัติการเช็คชื่อในตอนนี้</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ⚠️ สำคัญมาก: นำ URL เว็บแอปที่ได้จากการ Deploy Apps Script มาใส่ตรงนี้ ⚠️
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnS5o1QNpO4KhIIJqCpvKfyfTu65SmzQMMQxslZVzUhzpHzj2weiICceMSrMhsgjPj5g/exec";
+
+    document.getElementById('checkInForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // 1. ระบบบันทึกวันเวลาอัตโนมัติ (Automated Timestamp)
+        const now = new Date();
+        const timestamp = now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH');
+
+        // ดึงค่าจากฟอร์ม
+        const subject = document.getElementById('subject').value;
+        const teacher = document.getElementById('teacher').value;
+        const studentId = document.getElementById('studentId').value;
+        const studentName = document.getElementById('studentName').value;
+        const roomNo = document.getElementById('roomNo').value;
+        const mood = document.querySelector('input[name="mood"]:checked').value;
+
+        const payload = {
+            timestamp: timestamp,
+            subject: subject,
+            teacher: teacher,
+            studentId: studentId,
+            studentName: studentName,
+            roomNo: roomNo,
+            mood: mood
+        };
+
+        // แสดง Loading สถานะกำลังบันทึกข้อมูล
+        const formCard = document.getElementById('formCard');
+        formCard.classList.add('loading');
+
+        // 2. ส่งข้อมูลไปที่ Google Sheet ผ่าน Apps Script ด้วย fetch API
+        fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors', // ตั้งเป็น no-cors เพื่อป้องกันปัญหา Cross-Origin บนเบราวเซอร์ทั่วไป
+            cache: 'no-cache',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            // ดึงสถานะสำเร็จ (เนื่องจากเป็น no-cors ตัวแปรการตอบกลับจะถูกจำกัด แต่ข้อมูลส่งถึง Sheet แล้ว)
+            formCard.classList.remove('loading');
+            alert('🎉 บันทึกข้อมูลและเช็คชื่อสำเร็จแล้ว!');
+            
+            // 3. แสดงผลลัพธ์ใน Logs Summary ด้านล่างทันที
+            updateLogsTable(payload);
+            
+            // รีเซ็ตเฉพาะช่องข้อมูลนักศึกษา (ยังคงข้อมูลวิชาไว้เผื่อคนต่อไปเช็คต่อ)
+            document.getElementById('studentId').value = '';
+            document.getElementById('studentName').value = '';
+            document.getElementById('roomNo').value = '';
+            document.getElementById('moodGood').checked = true;
+        })
+        .catch(err => {
+            formCard.classList.remove('loading');
+            alert('เกิดข้อผิดพลาด: ' + err.message);
+        });
+    });
+
+    // ฟังก์ชันช่วยอัปเดตข้อมูลตาราง Logs ด้านล่าง
+    function updateLogsTable(data) {
+        const tbody = document.getElementById('logsBody');
+        
+        // ลบแถว "ไม่มีข้อมูล" ออกถ้าเป็นคนแรก
+        const noDataRow = document.querySelector('.no-data-row');
+        if (noDataRow) {
+            noDataRow.remove();
+        }
+
+        const badgeClass = data.mood === 'ดี' ? 'bg-good' : 'bg-bad';
+        const iconClass = data.mood === 'ดี' ? 'fa-face-smile' : 'fa-face-frown';
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td><strong>${data.timestamp}</strong></td>
+            <td>${data.subject}<br><small style="color:#666;">ผู้สอน: ${data.teacher}</small></td>
+            <td>${data.studentId}<br><strong>${data.studentName}</strong></td>
+            <td>${data.roomNo}</td>
+            <td><span class="badge ${badgeClass}"><i class="fa-regular ${iconClass}"></i> ${data.mood}</span></td>
+        `;
+        
+        // เอาประวัติใหม่ขึ้นไว้บนสุด
+        tbody.insertBefore(row, tbody.firstChild);
+    }
+</script>
+</body>
+</html>
